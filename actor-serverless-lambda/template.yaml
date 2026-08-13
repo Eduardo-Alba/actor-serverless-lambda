@@ -1,0 +1,30 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Microservicio basado en el Modelo de Actores (Akka) desplegado como
+  funcion serverless en AWS Lambda, expuesto via API Gateway.
+
+Globals:
+  Function:
+    Timeout: 15
+    MemorySize: 512
+
+Resources:
+  ActorTaskFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: actor-serverless-lambda
+      Handler: com.unibe.actors.LambdaHandler::handleRequest
+      Runtime: java17
+      CodeUri: target/actor-serverless-lambda.jar
+      Events:
+        ApiTareas:
+          Type: Api
+          Properties:
+            Path: /tareas
+            Method: post
+
+Outputs:
+  ApiUrl:
+    Description: "URL del endpoint HTTP expuesto por API Gateway"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/tareas"
